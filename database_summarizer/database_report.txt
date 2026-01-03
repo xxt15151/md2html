@@ -1,0 +1,538 @@
+================================================================================
+                    数据库摘要报告
+================================================================================
+
+生成时间: 2026-01-03T22:16:39.788510
+
+一、数据库概览
+----------------------------------------
+
++-------+------------+
+| 数据库类型 | SQLite     |
++-------+------------+
+| 总表数   | 5          |
++-------+------------+
+| 分析表数  | 5          |
++-------+------------+
+| 采样限制  | 10,000 行/表 |
++-------+------------+
+| 分析耗时  | 0.14 秒     |
++-------+------------+
+
+二、数据质量摘要
+----------------------------------------
+
++--------+-------+
+| 总行数    | 3,175 |
++--------+-------+
+| 总列数    | 32    |
++--------+-------+
+| 存在问题列数 | 1     |
++--------+-------+
+
+数据质量问题详情:
+  - activity_logs.ip_address: 高缺失率 (99.8%)
+
+三、表级分析详情
+================================================================================
+
+表名: activity_logs
+----------------------------------------
+----  ------
+行数    1,000
+采样行数  1000
+列数    6
+主键    log_id
+----  ------
+
+  log_id (INTEGER) [主键] - 可为空
+    类型: 数值型
+    非空值: 1,000 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 1000.0 | 均值: 500.50 | 中位数: 500.50 | 标准差: 288.82
+
+  user_id (INTEGER) - 可为空
+    类型: 数值型
+    非空值: 902 | 空值: 98 (9.8%)
+    统计: 范围: 1.0 ~ 100.0 | 均值: 50.06 | 中位数: 50.00 | 标准差: 28.87
+
+  activity_type (VARCHAR(50)) - 可为空
+    类型: 分类数据
+    非空值: 1,000 | 空值: 0 (0.0%)
+    类别数: 7
+    最常见类别: 'purchase' (15.0%)
+
+  activity_data (TEXT) - 可为空
+    类型: 分类数据
+    非空值: 775 | 空值: 225 (22.5%)
+    类别数: 100
+    最常见类别: '{"page": 60}' (1.94%)
+
+  ip_address (VARCHAR(45)) - 可为空
+    类型: 日期时间型
+    非空值: 2 | 空值: 998 (99.8%)
+    时间范围: 2036-07-15 15:00:00 到 2071-12-16 17:00:00
+    时间跨度: 12937 天
+
+  created_at (DATETIME) - 可为空
+    类型: 日期时间型
+    非空值: 1,000 | 空值: 0 (0.0%)
+    时间范围: 2025-12-04 23:06:38 到 2026-01-03 21:19:22
+    时间跨度: 29 天
+
+  索引:
+    - idx_activity_logs_created_at: created_at (非唯一)
+    - idx_activity_logs_user_id: user_id (非唯一)
+
+  数据预览 (前5行):
+    [
+      {
+        "log_id": "1",
+        "user_id": null,
+        "activity_type": "view_profile",
+        "activity_data": "{\"page\": 60}",
+        "ip_address": "29.95.15.61",
+        "created_at": "2025-12-17 13:44:01"
+      },
+      {
+        "log_id": "2",
+        "user_id": "66.0",
+        "activity_type": "view_profile",
+        "activity_data": "{\"page\": 81}",
+        "ip_address": "121.134.229.161",
+        "created_at": "2025-12-18 12:08:36"
+      },
+      {
+        "log_id": "3",
+        "user_id": null,
+        "activity_type": "search",
+        "activity_data": "{\"page\": 42}",
+        "ip_address": null,
+        "created_at": "2025-12-16 10:42:20"
+      },
+      {
+        "log_id": "4",
+        "user_id": "47.0",
+        "activity_type": "add_to_cart",
+        "activity_data": "{\"page\": 5}",
+        "ip_address": null,
+        "created_at": "2025-12-20 22:44:53"
+      },
+      {
+        "log_id": "5",
+        "user_id": "26.0",
+        "activity_type": "search",
+        "activity_data": "{\"page\": 63}",
+        "ip_address": "180.106.220.69",
+        "created_at": "2026-01-03 11:38:30"
+      }
+    ]
+
+
+表名: order_items
+----------------------------------------
+----  -------
+行数    1,525
+采样行数  1525
+列数    6
+主键    item_id
+----  -------
+
+  item_id (INTEGER) [主键] - 可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 1525.0 | 均值: 763.00 | 中位数: 763.00 | 标准差: 440.37
+
+  order_id (INTEGER) - 不可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 500.0 | 均值: 250.28 | 中位数: 252.00 | 标准差: 141.22
+
+  product_id (INTEGER) - 不可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 50.0 | 均值: 25.89 | 中位数: 26.00 | 标准差: 14.33
+
+  quantity (INTEGER) - 不可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 10.0 | 均值: 5.65 | 中位数: 6.00 | 标准差: 2.89
+
+  unit_price (DECIMAL(10, 2)) - 不可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 11.15 ~ 1999.81 | 均值: 1004.22 | 中位数: 999.04 | 标准差: 573.40
+
+  discount (DECIMAL(5, 2)) - 可为空
+    类型: 数值型
+    非空值: 1,525 | 空值: 0 (0.0%)
+    统计: 范围: 0.04 ~ 29.99 | 均值: 14.88 | 中位数: 14.78 | 标准差: 8.53
+
+  外键约束:
+    - order_id -> orders.order_id
+    - product_id -> products.product_id
+
+  索引:
+    - idx_order_items_order_id: order_id (非唯一)
+    - idx_order_items_product_id: product_id (非唯一)
+
+  数据预览 (前5行):
+    [
+      {
+        "item_id": "1",
+        "order_id": "1",
+        "product_id": "27",
+        "quantity": "6",
+        "unit_price": "150.78",
+        "discount": "6.13"
+      },
+      {
+        "item_id": "2",
+        "order_id": "1",
+        "product_id": "24",
+        "quantity": "7",
+        "unit_price": "902.4",
+        "discount": "11.63"
+      },
+      {
+        "item_id": "3",
+        "order_id": "2",
+        "product_id": "18",
+        "quantity": "4",
+        "unit_price": "688.83",
+        "discount": "8.85"
+      },
+      {
+        "item_id": "4",
+        "order_id": "2",
+        "product_id": "27",
+        "quantity": "1",
+        "unit_price": "249.94",
+        "discount": "24.54"
+      },
+      {
+        "item_id": "5",
+        "order_id": "2",
+        "product_id": "25",
+        "quantity": "1",
+        "unit_price": "360.76",
+        "discount": "23.27"
+      }
+    ]
+
+
+表名: orders
+----------------------------------------
+----  --------
+行数    500
+采样行数  500
+列数    6
+主键    order_id
+----  --------
+
+  order_id (INTEGER) [主键] - 可为空
+    类型: 数值型
+    非空值: 500 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 500.0 | 均值: 250.50 | 中位数: 250.50 | 标准差: 144.48
+
+  user_id (INTEGER) - 可为空
+    类型: 数值型
+    非空值: 500 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 100.0 | 均值: 50.24 | 中位数: 53.00 | 标准差: 29.19
+
+  order_date (DATETIME) - 不可为空
+    类型: 日期时间型
+    非空值: 500 | 空值: 0 (0.0%)
+    时间范围: 2025-01-03 20:17:42 到 2026-01-03 17:14:24
+    时间跨度: 364 天
+
+  total_amount (DECIMAL(10, 2)) - 不可为空
+    类型: 数值型
+    非空值: 500 | 空值: 0 (0.0%)
+    统计: 范围: 77.94 ~ 9957.64 | 均值: 5018.28 | 中位数: 5071.09 | 标准差: 2796.79
+
+  status (VARCHAR(20)) - 可为空
+    类型: 分类数据
+    非空值: 500 | 空值: 0 (0.0%)
+    类别数: 4
+    最常见类别: 'cancelled' (27.6%)
+
+  payment_method (VARCHAR(30)) - 可为空
+    类型: 分类数据
+    非空值: 500 | 空值: 0 (0.0%)
+    类别数: 5
+    最常见类别: 'paypal' (22.8%)
+
+  外键约束:
+    - user_id -> users.user_id
+
+  索引:
+    - idx_orders_order_date: order_date (非唯一)
+    - idx_orders_user_id: user_id (非唯一)
+
+  数据预览 (前5行):
+    [
+      {
+        "order_id": "1",
+        "user_id": "61",
+        "order_date": "2025-11-19 16:14:53",
+        "total_amount": "1959.02",
+        "status": "delivered",
+        "payment_method": "cash"
+      },
+      {
+        "order_id": "2",
+        "user_id": "9",
+        "order_date": "2025-02-09 04:31:36",
+        "total_amount": "4941.1",
+        "status": "cancelled",
+        "payment_method": "cash"
+      },
+      {
+        "order_id": "3",
+        "user_id": "89",
+        "order_date": "2025-08-14 14:26:07",
+        "total_amount": "4952.3",
+        "status": "cancelled",
+        "payment_method": "paypal"
+      },
+      {
+        "order_id": "4",
+        "user_id": "11",
+        "order_date": "2025-09-28 13:17:56",
+        "total_amount": "3480.99",
+        "status": "delivered",
+        "payment_method": "paypal"
+      },
+      {
+        "order_id": "5",
+        "user_id": "50",
+        "order_date": "2025-02-19 05:46:07",
+        "total_amount": "5200.12",
+        "status": "cancelled",
+        "payment_method": "wechat_pay"
+      }
+    ]
+
+
+表名: products
+----------------------------------------
+----  ----------
+行数    50
+采样行数  50
+列数    6
+主键    product_id
+----  ----------
+
+  product_id (INTEGER) [主键] - 可为空
+    类型: 数值型
+    非空值: 50 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 50.0 | 均值: 25.50 | 中位数: 25.50 | 标准差: 14.58
+
+  product_name (VARCHAR(100)) - 不可为空
+    类型: 字符串型
+    非空值: 50 | 空值: 0 (0.0%)
+    唯一值: 50 (100.0%)
+    长度: 23~44 字符
+    最常见值: 'Assimilated web-enabled pricing structure' (2.0%)
+
+  category (VARCHAR(50)) - 不可为空
+    类型: 分类数据
+    非空值: 50 | 空值: 0 (0.0%)
+    类别数: 8
+    最常见类别: '家用电器' (20.0%)
+
+  price (DECIMAL(10, 2)) - 不可为空
+    类型: 数值型
+    非空值: 50 | 空值: 0 (0.0%)
+    统计: 范围: 107.19 ~ 4975.39 | 均值: 2311.48 | 中位数: 2247.26 | 标准差: 1566.58
+
+  stock_quantity (INTEGER) - 不可为空
+    类型: 数值型
+    非空值: 50 | 空值: 0 (0.0%)
+    统计: 范围: 28.0 ~ 997.0 | 均值: 525.64 | 中位数: 554.00 | 标准差: 279.89
+
+  created_at (TIMESTAMP) - 可为空
+    类型: 日期时间型
+    非空值: 50 | 空值: 0 (0.0%)
+    时间范围: 2026-01-03 14:02:22 到 2026-01-03 14:02:22
+
+  索引:
+    - idx_products_category: category (非唯一)
+
+  数据预览 (前5行):
+    [
+      {
+        "product_id": "1",
+        "product_name": "Assimilated web-enabled pricing structure",
+        "category": "电子产品",
+        "price": "1728.59",
+        "stock_quantity": "811",
+        "created_at": "2026-01-03 14:02:22"
+      },
+      {
+        "product_id": "2",
+        "product_name": "Face-to-face modular capacity",
+        "category": "家用电器",
+        "price": "873.62",
+        "stock_quantity": "28",
+        "created_at": "2026-01-03 14:02:22"
+      },
+      {
+        "product_id": "3",
+        "product_name": "Automated tertiary workforce",
+        "category": "服装鞋帽",
+        "price": "4838.58",
+        "stock_quantity": "661",
+        "created_at": "2026-01-03 14:02:22"
+      },
+      {
+        "product_id": "4",
+        "product_name": "Pre-emptive modular application",
+        "category": "家居生活",
+        "price": "4436.27",
+        "stock_quantity": "584",
+        "created_at": "2026-01-03 14:02:22"
+      },
+      {
+        "product_id": "5",
+        "product_name": "Polarized 3rdgeneration Graphic Interface",
+        "category": "服装鞋帽",
+        "price": "739.38",
+        "stock_quantity": "54",
+        "created_at": "2026-01-03 14:02:22"
+      }
+    ]
+
+
+表名: users
+----------------------------------------
+----  -------
+行数    100
+采样行数  100
+列数    8
+主键    user_id
+----  -------
+
+  user_id (INTEGER) [主键] - 可为空
+    类型: 数值型
+    非空值: 100 | 空值: 0 (0.0%)
+    统计: 范围: 1.0 ~ 100.0 | 均值: 50.50 | 中位数: 50.50 | 标准差: 29.01
+
+  username (VARCHAR(50)) - 不可为空
+    类型: 字符串型
+    非空值: 100 | 空值: 0 (0.0%)
+    唯一值: 100 (100.0%)
+    长度: 5~16 字符
+    最常见值: 'benjaminlawson' (1.0%)
+
+  email (VARCHAR(100)) - 不可为空
+    类型: 字符串型
+    非空值: 100 | 空值: 0 (0.0%)
+    唯一值: 100 (100.0%)
+    长度: 17~28 字符
+    最常见值: 'haley32@example.net' (1.0%)
+
+  age (INTEGER) - 可为空
+    类型: 数值型
+    非空值: 100 | 空值: 0 (0.0%)
+    统计: 范围: 18.0 ~ 70.0 | 均值: 45.95 | 中位数: 45.50 | 标准差: 15.08
+
+  city (VARCHAR(50)) - 可为空
+    类型: 分类数据
+    非空值: 100 | 空值: 0 (0.0%)
+    类别数: 10
+    最常见类别: '广州' (16.0%)
+
+  signup_date (DATE) - 不可为空
+    类型: 日期时间型
+    非空值: 100 | 空值: 0 (0.0%)
+    时间范围: 2024-01-31 00:00:00 到 2026-01-02 00:00:00
+    时间跨度: 702 天
+
+  is_active (BOOLEAN) - 可为空
+    类型: 未知类型
+
+  credit_score (DECIMAL(5, 2)) - 可为空
+    类型: 数值型
+    非空值: 100 | 空值: 0 (0.0%)
+    统计: 范围: 303.89 ~ 845.5 | 均值: 555.30 | 中位数: 549.07 | 标准差: 153.63
+
+  索引:
+    - idx_users_city: city (非唯一)
+    - idx_users_signup_date: signup_date (非唯一)
+
+  数据预览 (前5行):
+    [
+      {
+        "user_id": "1",
+        "username": "benjaminlawson",
+        "email": "haley32@example.net",
+        "age": "37",
+        "city": "深圳",
+        "signup_date": "2024-03-02",
+        "is_active": "0",
+        "credit_score": "606.81"
+      },
+      {
+        "user_id": "2",
+        "username": "clarkmathew",
+        "email": "stevensemily@example.net",
+        "age": "57",
+        "city": "武汉",
+        "signup_date": "2025-11-17",
+        "is_active": "1",
+        "credit_score": "546.38"
+      },
+      {
+        "user_id": "3",
+        "username": "connie45",
+        "email": "josephreese@example.com",
+        "age": "23",
+        "city": "武汉",
+        "signup_date": "2024-03-24",
+        "is_active": "1",
+        "credit_score": "707.63"
+      },
+      {
+        "user_id": "4",
+        "username": "vperez",
+        "email": "courtney41@example.com",
+        "age": "63",
+        "city": "武汉",
+        "signup_date": "2024-02-11",
+        "is_active": "1",
+        "credit_score": "491.8"
+      },
+      {
+        "user_id": "5",
+        "username": "smithnicolas",
+        "email": "jeremy26@example.net",
+        "age": "67",
+        "city": "成都",
+        "signup_date": "2024-08-04",
+        "is_active": "0",
+        "credit_score": "566.3"
+      }
+    ]
+
+四、表关系分析
+----------------------------------------
+
+外键关系:
+  order_items.order_id → orders.order_id
+  order_items.product_id → products.product_id
+  orders.user_id → users.user_id
+
+五、建议与优化
+----------------------------------------
+
+1. 发现 1 个列的缺失率超过50%，建议检查数据完整性或考虑删除这些列
+2. 1. 对于高基数列（唯一值多的列），考虑建立索引以提高查询性能
+3. 2. 对于频繁查询的列组合，考虑建立复合索引
+4. 3. 定期清理和维护数据库，删除不必要的旧数据
+5. 4. 对于大表，考虑分区或分表以提高查询效率
+6. 5. 重要的业务表应建立完整的外键约束以确保数据一致性
+
+================================================================================
+报告生成完成
+================================================================================

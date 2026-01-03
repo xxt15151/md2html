@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown PPT Presentation</title>
+    <style>
+        /* 重置样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 全屏容器 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        /* PPT容器 */
+        .ppt-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        /* 幻灯片包裹器 */
+        .slides-wrapper {
+            width: 90vw;
+            height: 90vh;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 单张幻灯片 */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateX(100%) scale(0.8);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 当前活动幻灯片 */
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            z-index: 10;
+        }
+
+        /* 前一张幻灯片 */
+        .slide.prev {
+            opacity: 0.3;
+            transform: translateX(-100%) scale(0.8);
+            z-index: 5;
+        }
+
+        /* 幻灯片内容区域 */
+        .slide-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 标题样式 */
+        .slide h1, .slide h2, .slide h3, .slide h4 {
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .slide h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            color: #4a5568;
+        }
+
+        .slide h3 {
+            font-size: 2rem;
+            color: #718096;
+        }
+
+        /* 段落和列表样式 */
+        .slide p {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        .slide ul, .slide ol {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            margin-left: 30px;
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        .slide li {
+            margin-bottom: 10px;
+        }
+
+        /* 代码块样式 */
+        .slide pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+        }
+
+        .slide code {
+            background: #edf2f7;
+            color: #c53030;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 表格样式 */
+        .ppt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ppt-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .ppt-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .ppt-table tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+
+        .ppt-table tr:hover {
+            background-color: #edf2f7;
+        }
+
+        /* 引用块样式 */
+        .slide blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 20px 0;
+            font-style: italic;
+            color: #4a5568;
+            font-size: 1.3rem;
+        }
+
+        /* 页码指示器 */
+        .page-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            color: #4a5568;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        /* 导航提示 */
+        .nav-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            color: #4a5568;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-hint .key {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 100;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 点击区域指示 */
+        .click-hint {
+            position: fixed;
+            top: 0;
+            height: 100vh;
+            width: 50vw;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.1);
+            user-select: none;
+        }
+
+        .click-hint.left {
+            left: 0;
+        }
+
+        .click-hint.right {
+            right: 0;
+        }
+
+        .click-hint:hover {
+            opacity: 1;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px;
+            }
+
+            .slide h1 {
+                font-size: 2.5rem;
+            }
+
+            .slide h2 {
+                font-size: 2rem;
+            }
+
+            .slide p, .slide ul, .slide ol {
+                font-size: 1.2rem;
+            }
+
+            .nav-hint {
+                display: none;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-content > * {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-content > *:nth-child(2) { animation-delay: 0.1s; }
+        .slide-content > *:nth-child(3) { animation-delay: 0.2s; }
+        .slide-content > *:nth-child(4) { animation-delay: 0.3s; }
+        .slide-content > *:nth-child(5) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="click-hint left">‹</div>
+    <div class="click-hint right">›</div>
+
+    <div class="ppt-container">
+        <div class="slides-wrapper" id="slidesWrapper">
+            
+            <div class="slide" id="slide-1">
+                <div class="slide-content">
+                    <h1>数据库分析报告：电商业务系统数据洞察</h1>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-2">
+                <div class="slide-content">
+                    <h1>数据库概览与业务背景推断</h1>
+<p><strong>分析概要</strong></p>
+<table class="ppt-table">
+<thead>
+<tr>
+<th style="text-align: left;">项目</th>
+<th style="text-align: left;">详情</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">数据库类型</td>
+<td style="text-align: left;">SQLite (轻量级，适合应用内嵌或中小规模)</td>
+</tr>
+<tr>
+<td style="text-align: left;">总表数</td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">总数据量</td>
+<td style="text-align: left;">3,175 行</td>
+</tr>
+<tr>
+<td style="text-align: left;">分析结论</td>
+<td style="text-align: left;"><strong>一个典型的电商业务系统核心数据库</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>数据库用途分析</strong><br/>
+- <strong>核心实体</strong>：用户(<code>users</code>)、产品(<code>products</code>)、订单(<code>orders</code>)。<br/>
+- <strong>业务流程</strong>：用户行为日志(<code>activity_logs</code>)、订单明细(<code>order_items</code>)。<br/>
+- <strong>推断</strong>：支撑一个具备用户管理、商品展示、下单购买、用户行为追踪功能的在线商城。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-3">
+                <div class="slide-content">
+                    <h1>数据质量总览与核心问题</h1>
+<p><strong>数据质量指标</strong></p>
+<table class="ppt-table">
+<thead>
+<tr>
+<th style="text-align: left;">指标</th>
+<th style="text-align: left;">数量</th>
+<th style="text-align: left;">健康度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">总行数</td>
+<td style="text-align: left;">3,175</td>
+<td style="text-align: left;">-</td>
+</tr>
+<tr>
+<td style="text-align: left;">总列数</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">-</td>
+</tr>
+<tr>
+<td style="text-align: left;">问题列数</td>
+<td style="text-align: left;"><strong>1</strong></td>
+<td style="text-align: left;"><strong>需重点关注</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心数据质量问题</strong><br/>
+- <strong>高缺失率字段</strong>：<code>activity_logs.ip_address</code> 缺失率高达 <strong>99.8%</strong>。<br/>
+- <strong>问题影响</strong>：用户行为日志的IP地址信息几乎完全缺失，导致 <strong>地理位置分析、风险控制（如异常登录检测）等功能失效</strong>。<br/>
+- <strong>初步推测</strong>：可能是数据采集链路故障，或该字段在应用逻辑中已弃用但未删除。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-4">
+                <div class="slide-content">
+                    <h1>核心业务表分析：用户与产品</h1>
+<p><strong>用户表 (<code>users</code>) 画像</strong><br/>
+- <strong>规模</strong>：100位注册用户。<br/>
+- <strong>关键字段</strong>：<br/>
+    - <code>city</code>：用户分布于10个城市，广州(16%)、武汉用户较多。<br/>
+    - <code>age</code>：平均年龄46岁，范围18-70岁。<br/>
+    - <code>credit_score</code>：平均信用分555，范围304-846，可用于风险控制。<br/>
+    - <code>is_active</code>：活跃状态字段（类型待确认），是用户留存分析的关键。</p>
+<p><strong>产品表 (<code>products</code>) 概览</strong><br/>
+- <strong>规模</strong>：50款在售商品。<br/>
+- <strong>分类</strong>：8个类别，<strong>家用电器(20%)</strong>占比最高。<br/>
+- <strong>价格</strong>：均价2,311元，价格跨度大(107~4,975元)，定位多样。<br/>
+- <strong>库存</strong>：平均库存526件，但分布不均（28~997件），需警惕低库存商品。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-5">
+                <div class="slide-content">
+                    <h1>核心业务表分析：订单与转化</h1>
+<p><strong>订单表 (<code>orders</code>) 业绩分析</strong><br/>
+- <strong>规模</strong>：500张订单，来自100用户，<strong>人均订单5单</strong>。<br/>
+- <strong>订单状态</strong>：<code>cancelled</code>(已取消)占比最高 <strong>(27.6%)</strong>。<br/>
+    - <strong>🚨 警示</strong>：取消率偏高，需深入分析取消原因（支付流程、商品库存、价格？）。<br/>
+- <strong>支付方式</strong>：PayPal(22.8%)、现金等共5种，支付渠道多样。<br/>
+- <strong>客单价</strong>：平均订单金额 <strong>5,018元</strong>，金额较高。</p>
+<p><strong>订单明细表 (<code>order_items</code>) 深入洞察</strong><br/>
+- <strong>规模</strong>：1,525条订单商品记录。<br/>
+- <strong>订单平均商品数</strong>：约 <strong>3件/订单</strong> (1,525 / 500)。<br/>
+- <strong>商品销量分布</strong>：50款商品均被购买，但需结合<code>product_id</code>频率分析爆款。<br/>
+- <strong>折扣</strong>：平均折扣14.88元，是重要的促销手段。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-6">
+                <div class="slide-content">
+                    <h1>用户行为分析：活动日志表</h1>
+<p><strong>活动日志表 (<code>activity_logs</code>) 价值与问题</strong><br/>
+- <strong>规模</strong>：1,000条用户行为记录。<br/>
+- <strong>行为类型(<code>activity_type</code>)</strong>：共7类，最常见为<code>purchase</code>(购买，15%)，<code>view_profile</code>(查看资料)等。<br/>
+    - <strong>价值</strong>：可用于分析 <strong>用户购买路径、转化漏斗</strong>。<br/>
+- <strong>行为数据(<code>activity_data</code>)</strong>：JSON格式，存储如<code>{"page": 60}</code>（可能为页面ID或商品ID），是深度分析的关键。<br/>
+- <strong>严重数据问题</strong>：<br/>
+    1.  <code>ip_address</code>缺失率99.8%，<strong>功能基本失效</strong>。<br/>
+    2.  <code>user_id</code>缺失率9.8%，部分行为无法关联到具体用户。<br/>
+    3.  <code>activity_data</code>缺失率22.5%，影响行为分析完整性。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-7">
+                <div class="slide-content">
+                    <h1>数据关系与业务完整性</h1>
+<p><strong>清晰的实体关系图 (ERD)</strong></p>
+<pre><code>用户 (users)
+  ↑ (1 : n)
+订单 (orders)
+  ↑ (1 : n)
+订单明细 (order_items) → 产品 (products)
+</code></pre>
+<p><strong>外键约束现状</strong><br/>
+- 已建立：<code>order_items</code> -&gt; <code>orders</code> / <code>products</code>； <code>orders</code> -&gt; <code>users</code>。<br/>
+- <strong>优势</strong>：保证了核心交易链路（订单-商品-用户）的<strong>数据参照完整性</strong>。<br/>
+- <strong>建议</strong>：检查是否所有应用逻辑都依赖数据库级外键，确保无脏数据产生。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-8">
+                <div class="slide-content">
+                    <h1>索引使用评估与性能建议</h1>
+<p><strong>现有索引策略</strong><br/>
+| 表名 | 索引字段 | 目的推测 |<br/>
+| :--- | :--- | :--- |<br/>
+| <code>activity_logs</code> | <code>created_at</code>, <code>user_id</code> | 按时间查询日志，按用户查行为 |<br/>
+| <code>order_items</code> | <code>order_id</code>, <code>product_id</code> | 查询订单详情，查询商品销售 |<br/>
+| <code>activity_logs</code>表索引<strong>：已对<code>created_at</code>和<code>user_id</code>建立索引，有利于按时间和用户查询日志。<br/>
+- </strong><code>orders</code>表索引<strong>：已对<code>order_date</code>和<code>user_id</code>建立索引，有利于按时间和用户查询订单。<br/>
+- </strong><code>products</code>表索引<strong>：已对<code>category</code>建立索引，有利于按分类筛选商品。<br/>
+- </strong><code>users</code>表索引**：已对<code>city</code>和<code>signup_date</code>建立索引，有利于用户地域分析和拉新统计。</p>
+<p><strong>索引策略基本合理，覆盖了常见查询场景。</strong></p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-9">
+                <div class="slide-content">
+                    <h1>核心发现与业务建议（一）</h1>
+<p><strong>1. 高订单取消率警示</strong><br/>
+- <strong>发现</strong>：订单取消率高达27.6%，为最高订单状态。<br/>
+- <strong>建议</strong>：<br/>
+    - <strong>立即分析</strong>：关联<code>orders.payment_method</code>、<code>order_items</code>、<code>products.stock_quantity</code>，分析取消订单的特征（是否特定支付方式、缺货商品导致？）。<br/>
+    - <strong>流程优化</strong>：检查结账流程是否过于复杂，或库存锁定机制是否存在问题。</p>
+<p><strong>2. 用户行为数据价值待深度挖掘</strong><br/>
+- <strong>发现</strong>：<code>activity_logs</code>表记录了宝贵的用户前端行为。<br/>
+- <strong>建议</strong>：<br/>
+    - <strong>定义转化漏斗</strong>：利用<code>activity_type</code>序列（如：搜索 -&gt; 查看商品 -&gt; 加入购物车 -&gt; 购买）分析各步骤转化率。<br/>
+    - <strong>解析JSON数据</strong>：深入分析<code>activity_data</code>中的<code>page</code>等信息，了解用户最常浏览的商品或页面。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-10">
+                <div class="slide-content">
+                    <h1>核心发现与业务建议（二）</h1>
+<p><strong>3. 数据质量亟待提升</strong><br/>
+- <strong>首要问题</strong>：修复<code>activity_logs.ip_address</code>字段99.8%的缺失率。<br/>
+    - <strong>行动</strong>：立即检查数据埋点SDK、服务端日志收集链路。<br/>
+    - <strong>决策</strong>：若该字段已无业务价值，<strong>建议删除此列</strong>，避免存储无效数据。<br/>
+- <strong>次要问题</strong>：完善<code>activity_logs.user_id</code>(9.8%缺失)和<code>activity_data</code>(22.5%缺失)的采集。</p>
+<p><strong>4. 库存与商品管理优化</strong><br/>
+- <strong>发现</strong>：商品库存量差异巨大（28-997件），存在缺货风险。<br/>
+- <strong>建议</strong>：<br/>
+    - 设置库存预警线，对低库存商品（如<code>stock_quantity &lt; 50</code>）进行预警。<br/>
+    - 分析高销量商品，确保库存充足。</p>
+<hr/>
+                </div>
+            </div>
+        
+
+            <div class="slide" id="slide-11">
+                <div class="slide-content">
+                    <h1>总结与后续行动计划</h1>
+<p><strong>核心结论</strong><br/>
+1.  <strong>数据库</strong>健康度整体良好，结构清晰，支撑了完整的电商核心流程。<br/>
+2.  <strong>数据质量</strong>是最大短板，严重影响了用户行为分析的准确性。<br/>
+3.  <strong>业务洞察</strong>显示订单取消率异常偏高，是潜在的营收流失点。<br/>
+4.  <strong>数据价值</strong>有待进一步挖掘，行为日志可驱动精准运营。</p>
+<p><strong>优先行动计划</strong><br/>
+1.  <strong>高优</strong>：成立专项排查<code>ip_address</code>数据缺失问题，一周内明确原因并修复或清理。<br/>
+2.  <strong>中优</strong>：业务部门牵头分析高订单取消率的原因，一月内输出优化方案。<br/>
+3.  <strong>持续</strong>：建立数据质量监控看板，对关键字段的缺失率进行日常监控。</p>
+                </div>
+            </div>
+        
+        </div>
+    </div>
+
+    <div class="page-indicator" id="pageIndicator">
+        <span id="currentPage">1</span> / <span id="totalPages">8767</span>
+    </div>
+
+    <div class="nav-hint">
+        <span><span class="key">←</span> 上一页</span>
+        <span><span class="key">→</span> 下一页</span>
+        <span><span class="key">F</span> 全屏</span>
+        <span><span class="key">ESC</span> 退出</span>
+    </div>
+
+    <script>
+        class PPTPresenter {
+            constructor() {
+                this.currentSlide = 0;
+                this.slides = document.querySelectorAll('.slide');
+                this.totalSlides = this.slides.length;
+                this.slidesWrapper = document.getElementById('slidesWrapper');
+                this.progressBar = document.getElementById('progress');
+                this.currentPageElement = document.getElementById('currentPage');
+                this.totalPagesElement = document.getElementById('totalPages');
+                
+                this.init();
+            }
+
+            init() {
+                // 初始化第一张幻灯片
+                this.updateSlide();
+                
+                // 事件监听
+                document.addEventListener('click', (e) => this.handleClick(e));
+                document.addEventListener('keydown', (e) => this.handleKeydown(e));
+                document.addEventListener('fullscreenchange', () => this.handleFullscreenChange());
+                
+                // 更新总页数
+                this.totalPagesElement.textContent = this.totalSlides;
+                
+                // 初始更新进度条
+                this.updateProgress();
+            }
+
+            handleClick(e) {
+                const clickX = e.clientX;
+                const windowWidth = window.innerWidth;
+                
+                if (clickX < windowWidth / 2) {
+                    this.prevSlide();
+                } else {
+                    this.nextSlide();
+                }
+            }
+
+            handleKeydown(e) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                    case 'PageUp':
+                        this.prevSlide();
+                        break;
+                    case 'ArrowRight':
+                    case 'PageDown':
+                    case ' ':
+                        this.nextSlide();
+                        break;
+                    case 'Home':
+                        this.goToSlide(0);
+                        break;
+                    case 'End':
+                        this.goToSlide(this.totalSlides - 1);
+                        break;
+                    case 'f':
+                    case 'F':
+                        this.toggleFullscreen();
+                        break;
+                    case 'Escape':
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen();
+                        }
+                        break;
+                }
+            }
+
+            nextSlide() {
+                if (this.currentSlide < this.totalSlides - 1) {
+                    this.currentSlide++;
+                    this.updateSlide();
+                }
+            }
+
+            prevSlide() {
+                if (this.currentSlide > 0) {
+                    this.currentSlide--;
+                    this.updateSlide();
+                }
+            }
+
+            goToSlide(index) {
+                if (index >= 0 && index < this.totalSlides) {
+                    this.currentSlide = index;
+                    this.updateSlide();
+                }
+            }
+
+            updateSlide() {
+                // 更新所有幻灯片的状态
+                this.slides.forEach((slide, index) => {
+                    slide.classList.remove('active', 'prev');
+                    
+                    if (index === this.currentSlide) {
+                        slide.classList.add('active');
+                    } else if (index === this.currentSlide - 1) {
+                        slide.classList.add('prev');
+                    }
+                });
+                
+                // 更新页码指示器
+                this.currentPageElement.textContent = this.currentSlide + 1;
+                
+                // 更新进度条
+                this.updateProgress();
+                
+                // 滚动到顶部
+                const activeSlide = this.slides[this.currentSlide];
+                if (activeSlide) {
+                    activeSlide.scrollTop = 0;
+                }
+            }
+
+            updateProgress() {
+                const progress = ((this.currentSlide + 1) / this.totalSlides) * 100;
+                this.progressBar.style.width = `${progress}%`;
+            }
+
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.log(`全屏请求失败: ${err}`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+
+            handleFullscreenChange() {
+                // 全屏变化时的处理
+                console.log('全屏状态变化');
+            }
+        }
+
+        // 初始化PPT
+        document.addEventListener('DOMContentLoaded', () => {
+            window.presenter = new PPTPresenter();
+            
+            // 添加触摸滑动支持
+            let touchStartX = 0;
+            let touchStartY = 0;
+            
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            });
+            
+            document.addEventListener('touchend', (e) => {
+                const touchEndX = e.changedTouches[0].screenX;
+                const touchEndY = e.changedTouches[0].screenY;
+                const deltaX = touchEndX - touchStartX;
+                const deltaY = touchEndY - touchStartY;
+                
+                // 水平滑动距离大于垂直滑动距离，且大于阈值
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                    if (deltaX > 0) {
+                        window.presenter.prevSlide();
+                    } else {
+                        window.presenter.nextSlide();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
