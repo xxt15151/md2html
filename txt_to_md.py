@@ -14,7 +14,7 @@ except ImportError:
 
 # ============ 配置部分 ============
 # 请手动填写以下配置
-API_KEY = "sk-upgwqozcwyrbwbfevbfguvqbthuttnqnzhuqydjrnlxfphdt"  # 替换为你的API密钥
+API_KEY = "youkey"  # 替换为你的API密钥
 BASE_URL = "https://api.siliconflow.cn/v1"  # 替换为你的OpenAI地址，例如: "https://api.openai.com/v1" 或本地部署地址
 MODEL = "deepseek-ai/DeepSeek-V3.2"  # 替换为你的模型名称，例如: "gpt-3.5-turbo", "gpt-4", 或本地模型名称
 # =================================
